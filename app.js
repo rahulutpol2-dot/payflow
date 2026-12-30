@@ -71,7 +71,12 @@ function renderCharts(){
 function formState(){$('formTitle').textContent=t(editing?'edit':'add');$('cancel').classList.toggle('hidden',!editing)}
 function reset(){editing=null;$('form').reset();$('date').value=today();$('type').value=S.defType;formState()}
 const dark=matchMedia('(prefers-color-scheme: dark)');
-function theme(){document.body.classList.toggle('dark',S.theme==='dark'||(S.theme==='system'&&dark.matches))}
+function theme(){
+ const on=S.theme==='dark'||(S.theme==='system'&&dark.matches),c=on?'#000000':'#ffffff',root=document.documentElement;
+ document.body.classList.toggle('dark',on);
+ root.style.colorScheme=on?'dark':'light';root.style.background=c;
+ document.querySelector('meta[name="theme-color"]').content=c;
+}
 function lang(){
  document.documentElement.lang=S.lang;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
