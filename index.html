@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>হিসাব ও ইনভেস্ট</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#0f172a;--muted:#64748b;--header:#0f172a;--border:rgba(15,23,42,.09);--input:#f8fafc;--light:#e2e8f0;--shadow:0 10px 25px -12px rgba(15,23,42,.14);--accent:#2563eb;--income:#059669;--expense:#e11d48;--savings:#0284c7;--investment:#7c3aed;--inc-bg:linear-gradient(135deg,#ecfdf5,#d1fae5);--exp-bg:linear-gradient(135deg,#fff1f2,#ffe4e6);--sav-bg:linear-gradient(135deg,#f0f9ff,#e0f2fe);--inv-bg:linear-gradient(135deg,#f5f3ff,#ede9fe)}
+body.dark{--bg:#000;--card:#0d0d0d;--ink:#f5f5f5;--muted:#a3a3a3;--header:#1a1a1a;--border:rgba(255,255,255,.13);--input:#161616;--light:#222;--shadow:none;--accent:#38bdf8;--income:#34d399;--expense:#fb7185;--savings:#38bdf8;--investment:#a78bfa;--inc-bg:rgba(16,185,129,.13);--exp-bg:rgba(244,63,94,.13);--sav-bg:rgba(14,165,233,.13);--inv-bg:rgba(139,92,246,.15);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.wrap{max-width:1120px;margin:auto}
+input,select,button{font:inherit;font-size:14px;padding:11px 13px;border-radius:11px;border:1px solid var(--border);background:var(--input);color:var(--ink);min-width:0}
+button{cursor:pointer;font-weight:600}
+.menu-btn{background:var(--header);color:#fff;width:46px;height:46px;padding:0;font-size:20px;border-radius:12px;box-shadow:var(--shadow);margin-bottom:14px}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:720px){.summary{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:14px 16px;border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow);font-size:12px;font-weight:700}
+.stat strong{display:block;font-size:21px;margin-top:6px}
+.panel,.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+h2{margin:0 0 12px;font-size:16px}h3{margin:0 0 8px;font-size:13px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.primary{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:0}
+.light{background:var(--light)}
+.danger{background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;border:0}
+.status{font-size:12px;color:var(--muted);margin:10px 0 0}
+.toggles{display:flex;gap:10px;margin-bottom:14px}
+.toggles button{flex:1;background:var(--card);border-radius:14px;box-shadow:var(--shadow)}
+.toggles .on{background:linear-gradient(135deg,#0f172a,#334155);color:#fff}
+body.dark .toggles .on{background:linear-gradient(135deg,#0284c7,#4f46e5)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:14px}
+.grid .card{margin:0;padding:14px;min-width:0}
+.box{height:162px;position:relative}
+.info{font-size:12px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere;max-height:190px;overflow-y:auto}
+.row{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--border);color:var(--ink)}
+.row span{flex:1;min-width:0}.row button{padding:6px 10px;font-size:12px;border-radius:8px}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(330px,88vw);background:var(--card);border-right:1px solid var(--border);z-index:50;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:.24s}
+.drawer.open{transform:none;visibility:visible}
+.drawer label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:16px}
+.drawer label>*{display:block;width:100%;margin-top:6px}
+.drawer button{width:100%;margin-bottom:10px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+ <section class="summary" id="stats"></section>
+ <section class="panel">
+  <h2 id="formTitle"></h2>
+  <form id="form">
+   <input type="date" id="date" required>
+   <select id="type" class="types"></select>
+   <input type="number" id="amount" min="0.01" step="0.01" inputmode="decimal" required>
+   <input id="purpose" required>
+   <button class="primary" data-t="save"></button>
+   <button type="button" id="cancel" class="hidden" data-t="cancel"></button>
+  </form>
+  <p class="status" id="status" role="status"></p>
+ </section>
+ <div class="toggles"><button id="daily" data-t="daily"></button><button id="monthly" data-t="monthly"></button></div>
+ <section class="grid hidden" id="charts"></section>
+</div>
+<div class="backdrop hidden" id="backdrop"></div>
+<aside class="drawer" id="settings">
+ <label><span data-t="lang"></span><select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
+ <label><span data-t="theme"></span><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ <label><span data-t="currency"></span><select id="currency"><option>৳</option><option>$</option></select></label>
+ <label><span data-t="defType"></span><select id="defType" class="types"></select></label>
+ <label><span data-t="key"></span><input type="password" id="key" autocomplete="off"></label>
+ <button id="sync" class="light" data-t="sync"></button>
+ <button id="wipe" class="danger" data-t="wipe"></button>
+ <button id="close" class="light" data-t="close"></button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
