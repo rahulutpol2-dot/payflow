@@ -18,7 +18,7 @@ body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg
 input,select,button{font:inherit;font-size:14px;padding:11px 13px;border-radius:11px;border:1px solid var(--border);background:var(--input);color:var(--ink);min-width:0}
 button{cursor:pointer;font-weight:600}
 /*.menu-btn{background:var(--header);color:#fff;width:46px;height:46px;padding:0;font-size:20px;border-radius:12px;box-shadow:var(--shadow);margin-bottom:14px} */
- .menu-btn{
+ /*.menu-btn{
   background:var(--bg);
   color:var(--ink);
   width:46px;
@@ -30,7 +30,42 @@ button{cursor:pointer;font-weight:600}
   box-shadow:var(--shadow);
   margin-bottom:14px;
   transition:background .25s ease, color .25s ease;
- }
+ } */
+ .menu-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--bg);
+  color: var(--ink);
+
+  font-size: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  /* হালকা ভাসমান ছায়া */
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.06),
+    0 5px 14px rgba(0, 0, 0, 0.10);
+
+  margin-bottom: 14px;
+  transition: all 0.25s ease;
+}
+
+.menu-btn:active {
+  transform: scale(0.94);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+body.dark .menu-btn {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.30),
+    0 5px 16px rgba(0, 0, 0, 0.45);
+}
 .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 @media(min-width:720px){.summary{grid-template-columns:repeat(4,1fr)}}
 .stat{padding:14px 16px;border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow);font-size:12px;font-weight:700}
