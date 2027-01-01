@@ -85,7 +85,12 @@ function lang(){
  formState();status(state);render();
 }
 ['lang','theme','currency','defType','key'].forEach(k=>{$(k).onchange=e=>{S[k]=e.target.value.trim();localStorage.setItem('app_'+(k==='defType'?'default_type':k),S[k]);theme();lang();if(k==='defType')$('type').value=S[k];if(k==='key')sync()}});
-$('form').onsubmit=async e=>{e.preventDefault();const r={...(editing||{id:uid(),deleted:false}),date:$('date').value,type:$('type').value,amount:Number($('amount').value),purpose:$('purpose').value.trim()};if(!r.purpose)return;reset();await save([r])};
+// $('form').onsubmit=async e=>{e.preventDefault();const r={...(editing||{id:uid(),deleted:false}),date:$('date').value,type:$('type').value,amount:Number($('amount').value),purpose:$('purpose').value.trim()};if(!r.purpose)return;reset();await save([r])};
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ const r={  ...(editing||{id:uid(),deleted:false}), date:$('date').value,
+  type:$('type').value, amount:Number($('amount').value), purpose:$('purpose').value.trim()
+ }; if(!r.purpose || $('amount').value.trim()==='') return; reset(); await save([r]);};
 $('cancel').onclick=reset;
 ['daily','monthly'].forEach(m=>$(m).onclick=()=>{mode=mode===m?null:m;renderCharts()});
 const drawer=o=>{$('settings').classList.toggle('open',o);$('backdrop').classList.toggle('hidden',!o)};
